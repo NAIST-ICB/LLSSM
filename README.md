@@ -39,7 +39,8 @@ This repository provides tools for:
 
 ## License
 
-The source code in this repository is released under the [MIT License](LICENSE).
+The source code in this repository is released under the [Apache License 2.0
+(Apache-2.0)](LICENSE).
 
 SSM datasets, meshes, PCA components, model parameters, trained models, and
 other model artifacts
