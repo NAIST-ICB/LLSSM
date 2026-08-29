@@ -114,7 +114,7 @@ If you use this code or data in your research, please cite:
 ```bibtex
 @article{masaki2026autofwllssm,
   title={Multi-structure statistical shape model of the lower limb musculoskeletal system in patients with hip osteoarthritis},
-  author={Masaki, Yuto and Otake, Yoshito and Soufi, Mazen and Uemura, Keisuke and Takao, Masaki and Miyamoto, Takuma and Tanaka, Yasuhito and Okada, Seiji and Sugano, Nobuhiko and Sato, Yoshinobu},
+  author={Masaki, Yuto and Soufi, Mazen and Uemura, Keisuke and Takao, Masaki and Miyamoto, Takuma and Tanaka, Yasuhito and Okada, Seiji and Sugano, Nobuhiko and Sato, Yoshinobu and Otake, Yoshito},
   journal={},
   year={}
 }
