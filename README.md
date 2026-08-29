@@ -33,6 +33,47 @@ This repository provides tools for:
 - PyTorch (for GPU/batched SSM operations)
 - SimpleITK (for reading `.mha`/`.mhd`/`.nii.gz` files)
 
+### ASSMD module
+
+The `assmd/` package computes the paper-faithful Absolute Statistical Shape
+Model Distance (ASSMD) between two SSMs. It accepts the repository's standard
+`ssm.vtk`, `ssm_pc.txt`/`.npy`, and `ssm_explained_variance.txt`/`.npy` files.
+
+Install the ASSMD dependencies in the same Python environment:
+
+```bash
+pip install -r requirements-assmd.txt
+```
+
+Run the file-based pipeline with either explicit paths:
+
+```bash
+python -m assmd.pipeline \
+    --ssm-a-eigvecs <ssm-a-pc.txt> \
+    --ssm-a-eigvals <ssm-a-variance.txt> \
+    --ssm-a-mean-vtk <ssm-a-mean.vtk> \
+    --ssm-b-eigvecs <ssm-b-pc.txt> \
+    --ssm-b-eigvals <ssm-b-variance.txt> \
+    --ssm-b-mean-vtk <ssm-b-mean.vtk> \
+    --n-components 10 \
+    --output-dir ./output
+```
+
+When the conventional filenames are used, the shorter directory form is
+available:
+
+```bash
+python -m assmd.pipeline \
+    --ssm-a-dir <ssm-a-directory> \
+    --ssm-b-dir <ssm-b-directory> \
+    --n-components 10 \
+    --output-dir ./output
+```
+
+The Python API is exposed through `assmd.pipeline.compute_assmd` and
+`assmd.pipeline.run_from_config`. Results are written as `assmd_result.json`
+and `assmd_result.xlsx` by default.
+
 ## SSM Models
 
 > Under construction

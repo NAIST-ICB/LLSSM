@@ -1,0 +1,6 @@
+# Dependencies for the assmd package.
+numpy
+trimesh
+rtree
+vtk
+openpyxl
