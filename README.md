@@ -37,6 +37,18 @@ This repository provides tools for:
 
 > Under construction
 
+## License
+
+The source code in this repository is released under the [MIT License](LICENSE).
+
+SSM datasets, meshes, PCA components, model parameters, trained models, and
+other model artifacts
+may be distributed under separate research-only terms. When such an artifact
+is explicitly marked as covered, the [Research-Only Data, Model, and Parameter
+License](DATA-MODEL-PARAMETER-LICENSE.md) applies to it. These terms do not
+replace the licenses of third-party software, data, or other externally supplied
+assets.
+
 ## Usage
 
 <!--
