@@ -9,7 +9,7 @@ with a slider (-3σ to +3σ).
 import os
 import numpy as np
 import vtk
-from vtk.util.numpy_support import numpy_to_vtk
+from vtk.util.numpy_support import numpy_to_vtk, vtk_to_numpy
 
 import slicer
 from slicer.ScriptedLoadableModule import (
@@ -853,6 +853,19 @@ class LLSSMExplorerLogic(ScriptedLoadableModuleLogic):
         data = np.load(npz_path, allow_pickle=True)
         self.v_template = data["v_template"].astype(np.float32)
         self.shapedirs = data["shapedirs"].astype(np.float32)
+
+        # Some exports keep shapedirs as unit-normalized components with
+        # variance stored separately. compute_deformed() multiplies beta
+        # (sigma units) straight into shapedirs, so bake sqrt(variance) in
+        # here if present, to keep that math unchanged either way.
+        if "explained_variance" in data.files:
+            standard_deviations = np.sqrt(
+                data["explained_variance"].astype(np.float64)
+            )
+            self.shapedirs = (
+                self.shapedirs * standard_deviations[np.newaxis, np.newaxis, :]
+            ).astype(np.float32)
+
         self.faces_np = data["faces"].astype(np.int64)
         self.num_components = self.shapedirs.shape[2]
         self.current_beta = np.zeros(self.num_components, dtype=np.float64)
@@ -874,6 +887,148 @@ class LLSSMExplorerLogic(ScriptedLoadableModuleLogic):
                 }
             except Exception:
                 pass
+
+    # ---- Save (build npz from a raw multi-file SSM) ----
+
+    @staticmethod
+    def save_ssm(
+        path_npz,
+        ssm_vtk_path,
+        ssm_pc_path,
+        ssm_explained_variance_path,
+        structure_json_path=None,
+    ):
+        """
+        Build the single .npz consumed by load_ssm() from the raw multi-file
+        SSM representation used by assmd_modules (mean-shape VTK + PC-vector
+        file + explained-variance file), e.g. ssm_llssm560/{ssm.vtk,
+        ssm_pc.txt, ssm_explained_variance.txt}.
+
+        ssm_vtk_path: legacy VTK polydata holding the mean shape. A point-data
+            field named one of "label", "structure_ids", "structure_id",
+            "Label", "StructureId" (assmd_modules.io._vtk.read_vtk's
+            convention) is saved as "point_data__vertex_labels".
+        ssm_pc_path: .npy or whitespace-delimited .txt file with PC vectors.
+            On-disk layout is either (K, V*3) (modes as rows, matching
+            ssm_llssm560/ssm_pc.txt) or (V*3, K); orientation is
+            auto-detected from V (assmd_modules.io._ssm.load_ssm's
+            convention). Stored as raw unit-scale components in "shapedirs"
+            -- NOT pre-multiplied by sqrt(variance).
+        ssm_explained_variance_path: .npy or .txt file, shape (K,), raw
+            variances (not sqrt'd), descending. Stored under
+            "explained_variance"; load_ssm() bakes sqrt(variance) into
+            shapedirs at load time, so this file's format matches
+            assmd_modules.ssm._instance.instance's
+            mean + sigma * sqrt(eigvals[i]) * eigvecs[:, i].
+        structure_json_path: optional JSON mapping structure_id -> name, in
+            either schema accepted by assmd_modules.io._ssm.load_ssm
+            (id-keyed flat, or name-keyed metadata with a "structure_id"
+            field). Saved to "__meta__" as {"label_id_to_name": {...}}.
+        """
+        import json
+
+        # --- mean shape + faces + vertex labels, from VTK ---
+        reader = vtk.vtkPolyDataReader()
+        reader.SetFileName(str(ssm_vtk_path))
+        reader.Update()
+        poly = reader.GetOutput()
+
+        v_template = (
+            vtk_to_numpy(poly.GetPoints().GetData()).reshape(-1, 3).astype(np.float32)
+        )
+        V = v_template.shape[0]
+
+        flat_cells = vtk_to_numpy(poly.GetPolys().GetData())
+        n_faces = poly.GetNumberOfPolys()
+        faces = flat_cells.reshape(n_faces, 4)[:, 1:].astype(np.int64)
+
+        vertex_labels = None
+        pd = poly.GetPointData()
+        for name in ("label", "structure_ids", "structure_id", "Label", "StructureId"):
+            arr = pd.GetArray(name)
+            if arr is not None:
+                vertex_labels = vtk_to_numpy(arr).astype(np.int32)
+                break
+
+        # --- PC vectors: auto-detect (K, V*3) vs (V*3, K) on-disk layout ---
+        target = 3 * V
+        pcp = str(ssm_pc_path)
+        raw = np.load(pcp) if pcp.endswith(".npy") else np.loadtxt(pcp)
+        if raw.shape[0] == target and raw.shape[1] != target:
+            eigvecs = raw
+        elif raw.shape[1] == target and raw.shape[0] != target:
+            eigvecs = raw.T
+        elif raw.shape[0] == raw.shape[1]:
+            eigvecs = raw.T
+        else:
+            raise ValueError(
+                f"Cannot determine PC-vector orientation: shape {raw.shape}, "
+                f"V={V}. Expected one axis to equal V*3={target}."
+            )
+        K = eigvecs.shape[1]
+        shapedirs = eigvecs.reshape(V, 3, K).astype(np.float32)
+
+        # --- explained variance ---
+        evp = str(ssm_explained_variance_path)
+        explained_variance = (
+            np.load(evp) if evp.endswith(".npy") else np.loadtxt(evp)
+        ).ravel().astype(np.float64)
+
+        # --- optional structure names ---
+        save_kwargs = dict(
+            v_template=v_template,
+            shapedirs=shapedirs,
+            faces=faces,
+            explained_variance=explained_variance,
+        )
+        if vertex_labels is not None:
+            save_kwargs["point_data__vertex_labels"] = vertex_labels
+        if structure_json_path is not None:
+            with open(structure_json_path, encoding="utf-8") as f:
+                raw_map = json.load(f)
+            label_id_to_name = LLSSMExplorerLogic._parse_structure_json(raw_map)
+            save_kwargs["__meta__"] = json.dumps(
+                {"label_id_to_name": label_id_to_name}, ensure_ascii=False
+            )
+
+        np.savez(path_npz, **save_kwargs)
+
+    @staticmethod
+    def _parse_structure_json(raw_map):
+        """
+        Convert either JSON schema into {int_id: name} (ported from
+        assmd_modules.io._ssm._parse_structure_json):
+
+        1. id-keyed flat: {"1": "bone_left", "2": "bone_right", ...}
+        2. name-keyed metadata: {"sacrum": {"structure_id": 59,
+           "structure_name": "sacrum", "ext": ".vtk", ...}, ...} -- keys
+           ending in "_" (deactivated entries) and non-mesh "ext" values are
+           skipped; a structure_id mapped to two different names raises.
+        """
+        if not raw_map:
+            return {}
+        sample_val = next(iter(raw_map.values()))
+        if isinstance(sample_val, dict):
+            mesh_exts = frozenset({".vtk", ".stl", ".ply", ".obj"})
+            out = {}
+            for key, meta in raw_map.items():
+                if not isinstance(meta, dict) or "structure_id" not in meta:
+                    continue
+                if key.endswith("_"):
+                    continue
+                ext = str(meta.get("ext", ".vtk")).lower()
+                if ext and ext not in mesh_exts:
+                    continue
+                sid = int(meta["structure_id"])
+                name = meta.get("structure_name", key)
+                if sid in out and out[sid] != name:
+                    raise ValueError(
+                        f"structure_id {sid} is mapped to two different names: "
+                        f"{out[sid]!r} (earlier) and {name!r} (key={key!r})."
+                    )
+                out[sid] = name
+            return out
+        return {int(k): v for k, v in raw_map.items()}
 
     # ---- Deformation ----
 
