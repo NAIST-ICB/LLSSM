@@ -1,6 +1,6 @@
 # Research-Only License for SSM Data, Models, and Parameters
 
-Copyright (c) 2026 Yuto Masaki
+Copyright (c) 2026 Yuto Masaki and Yoshito Otake
 
 This license applies only to statistical shape model (SSM) datasets, meshes,
 principal components, model parameters, trained models, and other model
