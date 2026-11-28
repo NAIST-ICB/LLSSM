@@ -351,8 +351,7 @@ def parse_args():
 
     return parser.parse_args()
 
-
-if __name__ == "__main__":
+def entrypoint():
     args = parse_args()
 
     main(
@@ -374,3 +373,6 @@ if __name__ == "__main__":
         parallel=args.parallel,
         fov=args.fov,
     )
+
+if __name__ == "__main__":
+    entrypoint()

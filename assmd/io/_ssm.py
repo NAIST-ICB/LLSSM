@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import dataclasses
 import json
 import warnings
 from pathlib import Path
@@ -381,3 +382,29 @@ def _parse_structure_json(raw_map: dict) -> dict:
                 out[sid] = name
         return out
     return {int(k): v for k, v in raw_map.items()}
+
+
+def apply_common_mean(ssm: SSM, common_mean_path: str | Path) -> SSM:
+    """Replace ``ssm.mean`` with vertex positions read from a shared external file.
+
+    Topology (``faces``, ``structure_ids``) and modes (``eigvecs``, ``eigvals``)
+    are kept from ``ssm``; only the mean vertex coordinates are replaced. The
+    common-mean file's vertex count must exactly match ``ssm.mean``'s -- ``eigvecs``
+    is laid out as ``(V*3, K)``, so a mismatched vertex count would silently
+    misalign mode application (``ssm.instance``) rather than raise on its own.
+    Raises ``ValueError`` immediately on mismatch (no warn-and-continue).
+    """
+    if Path(common_mean_path).suffix.lower() == ".npz":
+        with np.load(common_mean_path, allow_pickle=False) as data:
+            common_mean = _npz_get(data, "v_template", "ssm_mean")
+            if common_mean is None:
+                raise ValueError("NPZ common mean requires v_template or ssm_mean")
+    else:
+        common_mesh = read_vtk(common_mean_path)
+        common_mean = common_mesh.vertices
+    if common_mean.shape[0] != ssm.mean.shape[0]:
+        raise ValueError(
+            f"common_ssm_mean vertex count ({common_mean.shape[0]}) does not match "
+            f"SSM vertex count ({ssm.mean.shape[0]}) for {common_mean_path}"
+        )
+    return dataclasses.replace(ssm, mean=common_mean.astype(np.float64))

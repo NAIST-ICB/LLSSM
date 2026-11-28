@@ -12,7 +12,7 @@ write_debug_meshes(items, out_dir, ...)
 """
 
 from assmd.io._vtk import read_vtk, write_vtk
-from assmd.io._ssm import load_ssm, load_ssm_npz
+from assmd.io._ssm import load_ssm, load_ssm_npz, apply_common_mean
 from assmd.io._debug import write_debug_meshes
 
 from assmd.io._results import write_results_json, write_results_excel
@@ -22,6 +22,7 @@ __all__ = [
     "write_vtk",
     "load_ssm",
     "load_ssm_npz",
+    "apply_common_mean",
     "write_results_json",
     "write_results_excel",
     "write_debug_meshes",

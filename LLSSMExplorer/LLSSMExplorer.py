@@ -503,7 +503,7 @@ class LLSSMExplorerWidget(ScriptedLoadableModuleWidget, VTKObservationMixin):
         self._apply_camera_view(threeDView, view_spec)
         # Extend the near clipping plane so zooming in doesn't clip the mesh
         viewNode = threeDView.mrmlViewNode()
-        if viewNode:
+        if viewNode and hasattr(viewNode, "SetNearPlaneScale"):
             viewNode.SetNearPlaneScale(0.01)
 
     def _update_betas_display(self):

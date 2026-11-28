@@ -2,6 +2,9 @@
 
 A 3D Slicer plugin for real-time interactive exploration and visualization of PCA modes in the LLSSM (Lower Limb Statistical Shape Model).
 
+For VTK mesh visualization and PNG capture, see the
+[visualization scripts](../README.md#simple-visualization) in the repository root.
+
 ---
 
 ## Requirements
@@ -13,23 +16,7 @@ A 3D Slicer plugin for real-time interactive exploration and visualization of PC
 
 ## Getting Started
 
-### Option 1: Batch file launcher
-
-```bat
-run_llssm_explorer.bat  <path/to/model.npz>
-run_llssm_explorer.bat  <path/to/model.npz>  GenericAnatomyColors
-run_llssm_explorer.bat  <path/to/model.npz>  GenericAnatomyColors  Posterior
-```
-
-Launch without arguments to use the GUI file picker:
-
-```bat
-run_llssm_explorer.bat
-```
-
-Set the `SLICER_EXE` environment variable to your Slicer executable path.
-
-### Option 2: Direct command line
+### Direct command line
 
 ```bat
 "<path/to/Slicer>" ^
@@ -39,7 +26,7 @@ Set the `SLICER_EXE` environment variable to your Slicer executable path.
     --LLSSMExplorer-view "Posterior"
 ```
 
-### Option 3: Environment variables
+### Environment variables
 
 ```bat
 set LLSSM_EXPLORER_NPZ=<path/to/model.npz>
@@ -47,7 +34,7 @@ set LLSSM_EXPLORER_COLOR=MediumChartColors
 set LLSSM_EXPLORER_VIEW=Posterior
 ```
 
-### Option 4: Persistent Slicer settings
+### Persistent Slicer settings
 
 1. Launch Slicer
 2. Go to `Edit` > `Application Settings` > `Modules`
@@ -60,7 +47,7 @@ The previously selected NPZ path is automatically saved in Slicer settings and r
 
 | Argument | Environment Variable | Description | Default |
 |----------|---------------------|-------------|---------|
-| `--LLSSMExplorer-npz` | `LLSSM_EXPLORER_NPZ` | NPZ file path | Built-in path |
+| `--LLSSMExplorer-npz` | `LLSSM_EXPLORER_NPZ` | NPZ file path | File picker if no saved or default file is available |
 | `--LLSSMExplorer-color` | `LLSSM_EXPLORER_COLOR` | Color table name | GenericAnatomyColors |
 | `--LLSSMExplorer-view` | `LLSSM_EXPLORER_VIEW` | Camera direction | Posterior |
 
@@ -71,7 +58,7 @@ The previously selected NPZ path is automatically saved in Slicer settings and r
 | 1 | Command-line argument `--LLSSMExplorer-npz` |
 | 2 | Environment variable `LLSSM_EXPLORER_NPZ` |
 | 3 | Slicer persistent settings (previous value) |
-| 4 | Built-in default path |
+| 4 | `llssm.npz` in the current working directory, if present |
 
 ### Camera direction
 
@@ -88,25 +75,49 @@ Custom angles: `"elevation,azimuth,roll"` in degrees (e.g., `"30,180,0"` = sligh
 
 ---
 
+## LLSSM color table
+
+[LLSSM.ctbl](LLSSM.ctbl) provides the anatomical and landmark colors for
+label IDs 0–86 in the distributed HOA and non-HOA model files. Label 0 is
+skin, not background; its alpha is approximately 0.3. Colors are stored as
+8-bit RGBA values.
+
+Load it in Slicer with **Add Data** (select the **Color Table** file type if
+needed), or from Slicer's Python console:
+
+```python
+color_node = slicer.util.loadColorTable("path/to/LLSSMExplorer/LLSSM.ctbl")
+```
+
+For a model with per-vertex labels, select its label scalar array and this
+color table in the **Models** module's display settings. Slicer displays
+underscores in color names as spaces. The LLSSMExplorer color selector
+currently lists built-in tables; loading this file does not add an entry to
+that selector. Selecting another table or restoring label colors in
+LLSSMExplorer may replace a table assigned through the Models module.
+
+---
+
 ## Input Data Format
 
-An LLSSM `.npz` file with the following keys:
+The distributed LLSSM `.npz` models use the following keys:
 
 | Key | dtype | Shape | Description |
 |-----|-------|-------|-------------|
 | `v_template` | float32 | (V, 3) | Mean shape vertex coordinates |
-| `shapedirs` | float32 | (V, 3, K) | PCA eigenvectors (sigma-scaled) |
+| `shapedirs` | float32 | (V, 3, K) | Raw PCA basis vectors |
+| `explained_variance` | float64 | (K,) | PCA eigenvalues |
 | `faces` | int64 | (F, 3) | Triangle mesh face indices |
-| `point_data__vertex_labels` | int64 | (V,) | Per-vertex structure label IDs (optional) |
-| `__meta__` | object | () | JSON metadata including label_id_to_name (optional) |
+| `point_data__vertex_labels` | int32 | (V,) | Per-vertex structure label IDs (optional) |
+| `__meta__` | Unicode | () | JSON metadata including label_id_to_name (optional) |
 
 ### Deformation formula
 
 ```
-deformed = v_template + Σ_k  beta[k] × shapedirs[:, :, k]
+deformed = v_template + sum_k beta[k] * sqrt(explained_variance[k]) * shapedirs[:, :, k]
 ```
 
-Since `shapedirs` is pre-scaled by eigenvalues (σ), beta=1.0 corresponds to a +1σ deformation.
+The distributed models store raw PCA directions. The viewer applies the square root of each eigenvalue on loading, so beta=1.0 corresponds to a one-standard-deviation deformation.
 
 ---
 
@@ -120,7 +131,7 @@ In Slicer's module selector (top-left dropdown), find **LLSSM Explorer** under t
 
 1. Specify the file path in the **NPZ File** field (Browse button or direct input)
 2. Click **Load LLSSM**
-3. Status shows e.g., `Loaded: 144,186 vertices, 10 components`
+3. Status shows the vertex and component counts
 4. The mean shape mesh appears in the 3D view (Posterior direction)
 
 ### Step 3: Select a PCA mode
@@ -169,7 +180,7 @@ The **Animation** section provides automatic playback:
 |---------|----------|
 | **Play / Stop** | Auto-oscillates the current component's slider |
 | **Step size** | Change per frame (default 0.05σ) |
-| **Interval** | Update interval (default 30ms ≈ 33fps) |
+| **Interval** | Update interval (default 30 ms) |
 
 The slider bounces between the Range min/max values. Switching components during playback continues animation on the new component.
 
@@ -246,7 +257,7 @@ Three categories of checkboxes are combined with **AND** logic. Changes take eff
 
 - Only structures matching checked items in each category are displayed
 - If **all checkboxes in a category are OFF**, that category's filter is **disabled** (pass-through)
-- All classifications are **data-driven** (side and region auto-determined from vertex centroid positions, no label name hardcoding)
+- Side uses vertex centroids; region uses centroid positions and anatomical names; tissue type uses anatomical names and label IDs.
 
 ### Filter examples
 
@@ -281,14 +292,14 @@ Each item shows classification tags:
 ├─────────────────────────────────────────────┤
 │  NPZ File: [______________] [Browse]        │
 │  [Load LLSSM]                               │
-│  Status: Loaded: 144,186 vertices, ...      │
+│  Status: Loaded: ...                        │
 ├─────────────────────────────────────────────┤
 │  Shape Controls                             │
 ├─────────────────────────────────────────────┤
 │  Component: [▼ PC1 (component 0)]           │
-│  Range:  [-3.0 σ]  to  [3.0 σ]             │
-│  Beta (σ):  -3.0 ──────●────── +3.0        │
-│  Active:  PC1:+2.00  PC3:-1.50             │
+│  Range:  [-3.0 σ]  to  [3.0 σ]              │
+│  Beta (σ):  -3.0 ──────●────── +3.0         │
+│  Active:  PC1:+2.00  PC3:-1.50              │
 │  [Reset to Mean]                            │
 ├─────────────────────────────────────────────┤
 │▸ Display (collapsed)                        │
@@ -297,12 +308,12 @@ Each item shows classification tags:
 ├─────────────────────────────────────────────┤
 │▸ Structures (collapsed)                     │
 │  [All] [None]                               │
-│  Side:    ☑ Left   ☑ Center   ☑ Right      │
-│  Region:  ☑ Hip/Thigh   ☑ Lower Leg        │
-│  Type:    ☑ Bones  ☑ Muscles  ☑ Skin  ☑ LM │
-│  ☑ [0] skin        (C -)                   │
-│  ☑ [1] pelvis_l    (R H)                   │
-│  ☑ [3] femur_l     (R H)                   │
+│  Side:    ☑ Left   ☑ Center   ☑ Right       │
+│  Region:  ☑ Hip/Thigh   ☑ Lower Leg         │
+│  Type:    ☑ Bones  ☑ Muscles  ☑ Skin  ☑ LM  │
+│  ☑ [0] skin        (C -)                    │
+│  ☑ [1] pelvis_l    (R H)                    │
+│  ☑ [3] femur_l     (R H)                    │
 │  ...                                        │
 ├─────────────────────────────────────────────┤
 │▸ Animation (collapsed)                      │
@@ -335,32 +346,3 @@ Each item shows classification tags:
 - Verify `point_data__vertex_labels` is present in the NPZ file
 - Skin (label 0) maps to the background color (black) in most color tables; the structure filter mode uses a skin-tone color instead
 - Click **All** to return to color table display
-
-### Slow performance
-
-- Typically achieves 30–60 fps with 144K vertices
-- If slow, reduce rendering quality in Slicer's `View` > `View Controllers`
-
----
-
-## File Structure
-
-```
-LLSSMExplorer/
-├── LLSSMExplorer.py       # Plugin (Module / Widget / Logic)
-└── README.md              # This file
-
-scripts/
-└── run_llssm_explorer.bat # Launch script
-```
-
----
-
-## Technical Notes
-
-- Deformation: `np.einsum("k,vck->vc", beta, shapedirs)` — approx. 2ms for 144K vertices × 10 components
-- Mesh update: `vtk.util.numpy_support.numpy_to_vtk` for near-zero-copy vertex replacement
-- No PyTorch dependency (NumPy only)
-- point_data (vertex_labels) stored as vtkPolyData PointData in 1:1 correspondence with vertices
-- Structure classification (side, region) is data-driven from vertex centroid positions (no naming convention dependency)
-- Structure highlighting implemented via per-vertex RGBA color arrays (selected = color table color, unselected = dim grey)
