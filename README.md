@@ -140,7 +140,7 @@ DOI: [10.1038/s41598-026-82861-4](https://doi.org/10.1038/s41598-026-82861-4).
 If you use this code in your research, please cite:
 
 ```bibtex
-@article{masaki_autofwllssm,
+@article{masaki_fwllssm,
   title={Multi-structure statistical shape model of the lower limb musculoskeletal system in patients with hip osteoarthritis},
   author={Masaki, Yuto and Soufi, Mazen and Uemura, Keisuke and Takao, Masaki and Miyamoto, Takuma and Tanaka, Yasuhito and Okada, Seiji and Sugano, Nobuhiko and Sato, Yoshinobu and Otake, Yoshito},
   journal={Scientific Reports},
