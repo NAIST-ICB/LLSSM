@@ -8,7 +8,7 @@
 Use each parameter file with its corresponding model. From the repository root:
 
 ```cmd
-python ssm/clinical_shape_simulation.py simulate --model ssm/models/hoa_auto_fwll_ssm_n560.npz --parameters ssm/parameter/hoa/age.npz --target 70 --output output/age70.npz
+python ssm/clinical_shape_simulation.py simulate --model ssm/models/hoa_auto_fwll_ssm_n560.npz --parameters ssm/parameters/hoa/age.npz --target 70 --output output/age70.npz
 ```
 
 For representative category shapes, use `reconstruct --parameters ... --category ...`.

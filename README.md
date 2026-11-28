@@ -128,7 +128,7 @@ Download `FWLL-SSM-models-and-parameters.zip` from
 [Releases](https://github.com/NAIST-ICB/LLSSM/releases) and extract it into
 the repository root. It contains the HOA FWLL-SSM (N=560), non-HOA reference
 SSM (N=121), and six clinical-variable parameter files.
-The parameter files are also included in `ssm/parameter/` in this repository.
+The parameter files are also included in `ssm/parameters/` in this repository.
 See [ssm/README.md](ssm/README.md) for usage.
 
 ## Citation

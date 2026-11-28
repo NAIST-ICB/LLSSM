@@ -11,7 +11,7 @@ Download the code from [NAIST-ICB/LLSSM](https://github.com/NAIST-ICB/LLSSM).
 Download `FWLL-SSM-models-and-parameters.zip` from
 [Releases](https://github.com/NAIST-ICB/LLSSM/releases) and extract it into the
 repository root, merging the `ssm` directory. The ZIP includes the same six
-parameter NPZ files supplied in `ssm/parameter/`.
+parameter NPZ files supplied in `ssm/parameters/`.
 
 | File | Model | Cohort | Version |
 |---|---|---|---|
@@ -25,7 +25,7 @@ Run from the repository root:
 
 ```cmd
 python ssm/clinical_shape_simulation.py --help
-python ssm/clinical_shape_simulation.py simulate --model ssm/models/hoa_auto_fwll_ssm_n560.npz --parameters ssm/parameter/hoa/age.npz --target 70 --output output/age70.npz
+python ssm/clinical_shape_simulation.py simulate --model ssm/models/hoa_auto_fwll_ssm_n560.npz --parameters ssm/parameters/hoa/age.npz --target 70 --output output/age70.npz
 ```
 
 The output extension selects the format: `.npz`, `.npy`, `.vtk`, `.vtp`,
@@ -38,7 +38,7 @@ For Legacy `.vtk` output, select the file version with `--vtk-version 4.2`
 or `--vtk-version 5.1` (default). For example:
 
 ```cmd
-python ssm/clinical_shape_simulation.py simulate --model ssm/models/hoa_auto_fwll_ssm_n560.npz --parameters ssm/parameter/hoa/age.npz --target 70 --output output/age70.vtk --vtk-version 4.2
+python ssm/clinical_shape_simulation.py simulate --model ssm/models/hoa_auto_fwll_ssm_n560.npz --parameters ssm/parameters/hoa/age.npz --target 70 --output output/age70.vtk --vtk-version 4.2
 ```
 
 `simulate` changes a continuous target; `simulate-categories` applies category
@@ -46,7 +46,7 @@ differences; `reconstruct` creates a representative shape; `encode` and `decode`
 project and reconstruct shapes. Use each command's `--help` for arguments.
 Input shapes require corresponding vertices, topology, coordinates and units.
 
-See [parameter/README.md](parameter/README.md) for clinical parameters.
+See [parameters/README.md](parameters/README.md) for clinical parameters.
 LLSSMExplorer in the code repository loads model NPZ files for PCA exploration.
 
 ## License
