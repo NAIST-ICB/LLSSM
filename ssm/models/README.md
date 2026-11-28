@@ -8,6 +8,8 @@
 NPZ files contain the mean shape, raw PCA directions, eigenvalues, triangle
 faces and anatomical labels. Download from
 [Releases](https://github.com/NAIST-ICB/LLSSM/releases).
+The v1.0.0 code and model bundle is archived on
+[Zenodo](https://doi.org/10.5281/zenodo.24625389).
 See [usage](../README.md).
 
 Covered by the [Research-Only Data, Model, and Parameter License](../../DATA-MODEL-PARAMETER-LICENSE.md).

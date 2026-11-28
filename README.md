@@ -129,6 +129,9 @@ SSM (N=121), and six clinical-variable parameter files.
 The parameter files are also included in `ssm/parameters/` in this repository.
 See [ssm/README.md](ssm/README.md) for usage.
 
+The v1.0.0 source code, models, and parameters are archived on
+[Zenodo](https://doi.org/10.5281/zenodo.24625389).
+
 ## Citation
 
 The manuscript has been accepted for publication in Scientific Reports.
@@ -145,3 +148,6 @@ If you use this code in your research, please cite:
   note={Accepted for publication; publication details pending}
 }
 ```
+
+For the archived v1.0.0 dataset and source code, cite
+[Masaki et al. (2026), Zenodo](https://doi.org/10.5281/zenodo.24625389).

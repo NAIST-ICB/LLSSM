@@ -14,6 +14,9 @@ Download `FWLL-SSM-models-and-parameters.zip` from
 repository root, merging the `ssm` directory. The ZIP includes the same six
 parameter NPZ files supplied in `ssm/parameters/`.
 
+The v1.0.0 source code, models, and parameters are also archived on
+[Zenodo](https://doi.org/10.5281/zenodo.24625389).
+
 See [models/README.md](models/README.md) for the model files and cohorts.
 
 ## Usage
