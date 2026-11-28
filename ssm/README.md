@@ -4,7 +4,7 @@ Models accompanying “Multi-structure statistical shape model of the lower limb
 musculoskeletal system in patients with hip osteoarthritis” (Scientific Reports,
 accepted; in proof). [DOI: 10.1038/s41598-026-82861-4](https://doi.org/10.1038/s41598-026-82861-4).
 
-FWLL-SSM is a statistical shape model of the whole lower limb musculoskeletal system, constructed from CT scans of 560 Japanese women with hip osteoarthritis. It represents 60 anatomical structures, including bones, muscles, and skin. Referred to as Auto-FWLL-SSM in the accompanying paper.
+FWLL-SSM is a statistical shape model of the whole lower limb musculoskeletal system, constructed from CT scans of 560 Japanese women with hip osteoarthritis. It represents 60 anatomical structures, including bones, muscles, and skin. The accompanying paper refers to this model as Auto-FWLL-SSM, reflecting its construction from automatically segmented anatomical shapes.
 
 ## Installation
 
