@@ -2,7 +2,7 @@
 
 **Female Whole Lower Limb Statistical Shape Model (FWLL-SSM)**
 
-Referred to as Auto-FWLL-SSM in the accompanying paper.
+FWLL-SSM is a statistical shape model of the whole lower limb musculoskeletal system, constructed from CT scans of 560 Japanese women with hip osteoarthritis. It represents 60 anatomical structures, including bones, muscles, and skin. Referred to as Auto-FWLL-SSM in the accompanying paper.
 
 Official implementation of the paper:
 
@@ -15,8 +15,6 @@ Official implementation of the paper:
 > DOI: [10.1038/s41598-026-82861-4](https://doi.org/10.1038/s41598-026-82861-4)
 
 ## Overview
-
-FWLL-SSM is a Statistical Shape Model (SSM) of the entire lower limb musculoskeletal system, constructed from CT scans of 560 Japanese female patients with hip osteoarthritis (HOA). The model integrates 60 anatomical structures including bones, muscles, and skin using deep learning-based automated segmentation and PCA-based shape modeling.
 
 This repository provides tools for:
 
