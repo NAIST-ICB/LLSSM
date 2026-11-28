@@ -13,10 +13,7 @@ Download `FWLL-SSM-models-and-parameters.zip` from
 repository root, merging the `ssm` directory. The ZIP includes the same six
 parameter NPZ files supplied in `ssm/parameters/`.
 
-| File | Model | Cohort | Version |
-|---|---|---|---|
-| `models/hoa_auto_fwll_ssm_n560.npz` | HOA FWLL-SSM | N=560 | 1.0.1 |
-| `models/non_hoa_reference_ssm_n121.npz` | non-HOA reference SSM | N=121 | 1.0.0 |
+See [models/README.md](models/README.md) for the model files and cohorts.
 
 ## Usage
 
